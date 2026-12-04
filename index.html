@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zengin İzolasyon | Şantiye İcmal Paneli</title>
+<style>
+:root{--ink:#202735;--muted:#718096;--line:#e7eaf0;--bg:#f5f7fa;--yellow:#f4c542;--orange:#ed8b23;--red:#d94b42;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--yellow),var(--orange));display:grid;place-items:center;font-weight:900;color:#fff;font-size:19px}.brand b{display:block;font-size:16px;letter-spacing:.2px}.brand span{color:var(--muted);font-size:12px}
+button,input,select{font:inherit}button{border:0;border-radius:9px;padding:10px 15px;background:var(--ink);color:#fff;cursor:pointer}button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+main{max-width:1440px;margin:24px auto;padding:0 22px}.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}.field input,.field select{height:39px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;color:var(--ink);min-width:145px}
+.status{margin-left:auto;color:var(--muted);font-size:12px;align-self:center}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric{font-size:29px;font-weight:800;margin-top:7px;letter-spacing:-.8px}.metric-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:15px;margin:0 0 14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);white-space:nowrap}td{font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#fff4d3;color:#926500;font-size:10px;font-weight:700}.pill.done{background:#e6f5ee;color:var(--green)}.pill.missing{background:#fff0ef;color:var(--red)}
+.detail{margin-top:16px}.detail pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8fa;border-radius:9px;padding:13px;font-size:11px;max-height:400px;overflow:auto}.empty{padding:28px;text-align:center;color:var(--muted)}.hint{font-size:11px;color:var(--muted);margin-top:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.status{width:100%;margin-left:0}}@media(max-width:520px){header{padding:13px}.brand span{display:none}main{padding:0 12px;margin:14px auto}.cards{gap:9px}.card{padding:13px}.metric{font-size:24px}.toolbar{padding:12px}.field{flex:1}.field input,.field select{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">Zİ</div><div><b>ZENGİN İZOLASYON</b><span>Şantiye Yönetimi · Günlük İcmal</span></div></div><button class="secondary" id="refresh">↻ Yenile</button></header>
+<main>
+<section class="toolbar">
+ <div class="field"><label>Başlangıç tarihi</label><input type="date" id="from"></div>
+ <div class="field"><label>Bitiş tarihi</label><input type="date" id="to"></div>
+ <div class="field"><label>Şantiye</label><select id="site"><option value="">Tüm şantiyeler</option></select></div>
+ <button id="apply">Raporu Getir</button><div class="status" id="status">Bağlantı bekleniyor</div>
+</section>
+<section class="cards">
+ <div class="card"><div class="metric-label">RAPOR SAYISI</div><div class="metric" id="mReports">—</div><div class="metric-sub">Seçilen tarih aralığı</div></div>
+ <div class="card"><div class="metric-label">TOPLAM PERSONEL / YEVMİYE</div><div class="metric" id="mPeople">—</div><div class="metric-sub">Veritabanından gelen toplam</div></div>
+ <div class="card"><div class="metric-label">TOPLAM MESAİ</div><div class="metric" id="mOvertime">—</div><div class="metric-sub">Saat</div></div>
+ <div class="card"><div class="metric-label">AKTİF ŞANTİYE</div><div class="metric" id="mSites">—</div><div class="metric-sub">Raporu bulunan şantiye</div></div>
+</section>
+<section class="columns">
+ <div class="panel"><h2>Şantiye Bazında Günlük İcmal</h2><div class="table-wrap" id="siteTable"><div class="empty">Veriler yükleniyor…</div></div></div>
+ <div class="panel"><h2>Rapor Durumu</h2><div class="table-wrap" id="statusTable"><div class="empty">Veriler yükleniyor…</div></div></div>
+</section>
+<section class="panel detail"><h2>Günlük Rapor Detayları</h2><div class="table-wrap" id="detailTable"><div class="empty">Veriler yükleniyor…</div></div><div class="hint">Bu panel Supabase'deki get_icmal_dashboard() fonksiyonundan veri alır. İlk bağlantıda veri bulunmuyorsa, şantiye rapor uygulamasından henüz aktarım yapılmamış olabilir.</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://lzhbzbsksojknkxyzkxe.supabase.co';
+const SUPABASE_KEY='sb_publishable_238g3aqIUfyBTgbhA6OQ2g_HiFIiZyN';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const today=new Date(); const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+$('to').value=iso(today);const week=new Date(today);week.setDate(week.getDate()-6);$('from').value=iso(week);
+let lastData=null;
+function setStatus(t,c=''){ $('status').textContent=t;$('status').className='status '+c}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function arr(x){return Array.isArray(x)?x:(x&&Array.isArray(x.data)?x.data:[])}
+function pick(o,keys,def=0){for(const k of keys)if(o&&o[k]!=null)return o[k];return def}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function render(data){
+ lastData=data;
+ // Accommodate RPC payloads returned as object, array, or nested collections.
+ const root=Array.isArray(data)?{reports:data}:(data||{});
+ const reports=arr(root.reports||root.daily_reports||root.report_details||root.details);
+ const sites=arr(root.sites||root.site_summary||root.summaries);
+ const missing=arr(root.missing_sites||root.not_reported_sites);
+ const summary=root.summary||root.totals||root;
+ const reportCount=pick(summary,['report_count','total_reports','reports_count'],reports.length);
+ const people=pick(summary,['total_personnel','personnel_total','total_working_days','total_y evmiye'.replace(' ', '')],null);
+ const overtime=pick(summary,['total_overtime','overtime_hours','mesai_total'],null);
+ $('mReports').textContent=reportCount??'—';$('mPeople').textContent=people??'—';$('mOvertime').textContent=overtime??'—';$('mSites').textContent=sites.length||new Set(reports.map(r=>pick(r,['site_name','site'],''))).size||'—';
+ const names=[...new Set([...sites,...reports].map(x=>String(pick(x,['site_name','name','site'],''))).filter(Boolean))].sort();
+ const selected=$('site').value;$('site').innerHTML='<option value="">Tüm şantiyeler</option>'+names.map(n=>`<option ${n===selected?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('');
+ const siteRows=sites.length?sites: names.map(name=>({site_name:name,report_count:reports.filter(r=>pick(r,['site_name','site'])===name).length}));
+ $('siteTable').innerHTML=siteRows.length?`<table><thead><tr><th>Şantiye</th><th>Rapor</th><th>Personel</th><th>Mesai</th></tr></thead><tbody>${siteRows.map(s=>`<tr><td><b>${esc(pick(s,['site_name','name','site'],'—'))}</b></td><td>${esc(pick(s,['report_count','reports_count','total_reports'],0))}</td><td>${esc(pick(s,['personnel_count','total_personnel','personnel_total'], '—'))}</td><td>${esc(pick(s,['overtime_hours','total_overtime','mesai_total'],'—'))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Bu tarih aralığında şantiye özeti bulunamadı.</div>';
+ const statusRows=[...missing.map(s=>({name:typeof s==='string'?s:pick(s,['site_name','name'],'Şantiye'),done:false})),...siteRows.map(s=>({name:pick(s,['site_name','name','site'],'Şantiye'),done:true}))];
+ $('statusTable').innerHTML=statusRows.length?`<table><thead><tr><th>Şantiye</th><th>Durum</th></tr></thead><tbody>${statusRows.map(s=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${s.done?'done':'missing'}">${s.done?'Rapor geldi':'Rapor yok'}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Rapor durumu için şantiye listesi bulunamadı.</div>';
+ let filtered=reports;if(selected)filtered=filtered.filter(r=>pick(r,['site_name','site'])===selected);
+ $('detailTable').innerHTML=filtered.length?`<table><thead><tr><th>Tarih</th><th>Şantiye</th><th>Yetkili</th><th>Personel / Çalışma</th><th>Yapılan işler</th><th>Malzemeler</th></tr></thead><tbody>${filtered.map(r=>`<tr><td>${esc(pick(r,['report_date','date'],'—'))}</td><td><b>${esc(pick(r,['site_name','site'],'—'))}</b></td><td>${esc(pick(r,['supervisor_name','supervisor'],'—'))}</td><td>${esc(pick(r,['personnel_text','personnel','personnel_summary'],'—'))}</td><td>${esc(pick(r,['work_text','work_description','work'],'—'))}</td><td>${esc(pick(r,['materials_text','materials'],'—'))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Henüz rapor detayı gelmedi veya seçilen filtrede kayıt yok.</div>';
+}
+async function load(){
+ $('refresh').disabled=true;$('apply').disabled=true;setStatus('Veriler alınıyor…');
+ try{
+  const {data,error}=await db.rpc('get_icmal_dashboard');
+  if(error)throw error;
+  let payload=data;
+  if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch{}}
+  render(payload);setStatus('Supabase bağlantısı başarılı','ok');
+ }catch(e){console.error(e);setStatus('Bağlantı / yetki hatası: '+(e.message||e),'err');$('siteTable').innerHTML='<div class="empty">Veri alınamadı. Supabase RPC yetkisini ve fonksiyonun varlığını kontrol edin.</div>';$('statusTable').innerHTML='<div class="empty">Bağlantı kurulamadı.</div>';$('detailTable').innerHTML='<div class="empty">Hata: '+esc(e.message||e)+'</div>'}
+ finally{$('refresh').disabled=false;$('apply').disabled=false}
+}
+$('refresh').addEventListener('click',load);$('apply').addEventListener('click',()=>{if(lastData)render(lastData);else load()});$('site').addEventListener('change',()=>{if(lastData)render(lastData)});
+load();
+</script>
+</body></html>
